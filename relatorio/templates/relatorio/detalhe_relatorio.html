@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalhe do Relatório</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; background-color: #fff; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h1, h2 { color: #333; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        a { color: #0056b3; }
+        ul { list-style-type: disc; padding-left: 20px; }
+        li { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Relatório de {{ relatorio.data|date:"d/m/Y" }} - Turno {{ relatorio.get_turno_display }}</h1>
+
+        <a href="{% url 'lista_relatorios' %}">&larr; Voltar para o Histórico</a> | 
+        <a href="{% url 'relatorio_formatado' relatorio.pk %}" style="font-weight: bold; color: #28a745;">Ver Relatório Formatado &rarr;</a>
+        <h2>Atividades Realizadas</h2>
+        <ul>
+            {% for atividade in atividades %}
+                <li>
+                    <strong>Equipamento:</strong> {{ atividade.equipamento.numero_id }} 
+                    ({{ atividade.equipamento.categoria.nome }})<br>
+                    <strong>Serviço:</strong> {{ atividade.tipo_servico }}
+                </li>
+            {% empty %}
+                <li>Nenhuma atividade registrada.</li>
+            {% endfor %}
+        </ul>
+
+        <h2>Pontos de Atenção</h2>
+        <ul>
+            {% for ponto in pontos_atencao %}
+                <li>
+                    <strong>Equipamento:</strong> {{ ponto.equipamento.numero_id }}
+                    ({{ ponto.equipamento.categoria.nome }})<br>
+                    <strong>Descrição:</strong> {{ ponto.descricao }}<br>
+                    <strong>Reincidente:</strong> {% if ponto.reincidente %}Sim{% else %}Não{% endif %}
+                </li>
+            {% empty %}
+                <li>Nenhum ponto de atenção registrado.</li>
+            {% endfor %}
+        </ul>
+
+    </div>
+</body>
+</html>

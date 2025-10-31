@@ -1,0 +1,12 @@
+# Ambiente Virtual
+venv/
+
+# Banco de Dados
+db.sqlite3
+
+# Cache do Python
+__pycache__/
+*.pyc
+
+# Configurações do VS Code (Opcional, mas recomendado)
+.vscode/

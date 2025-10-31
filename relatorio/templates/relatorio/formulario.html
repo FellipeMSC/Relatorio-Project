@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Relatório de Lubrificação</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; }
+        form { max-width: 900px; margin: 0 auto; padding: 20px; background-color: #fff; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h1, h2 { color: #333; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .campo { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="date"], select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        textarea { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; height: 60px; }
+        button { background-color: #0056b3; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #004a99; }
+        .linha-dinamica { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .linha-dinamica select, .linha-dinamica textarea { flex: 1; }
+        .linha-dinamica button { background-color: #dc3545; padding: 8px 12px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <a href="{% url 'lista_relatorios' %}" style="display: block; text-align: right; margin-bottom: 10px;">Ver Histórico de Relatórios &rarr;</a>
+
+    <form action="" method="POST">
+        {% csrf_token %} 
+        
+        <datalist id="lista-equipamentos">
+            {% for equip in todos_equipamentos %}
+                <option value="{{ equip.numero_id }}">
+                    {{ equip.categoria.nome }}
+                </option>
+            {% endfor %}
+        </datalist>
+        
+        <h1>Novo Relatório de Turno</h1>
+
+        <div class="campo">
+            <label for="data">Data:</label>
+            <input type="date" id="data" name="data" required>
+        </div>
+        <div class="campo">
+            <label for="turno">Turno:</label>
+            <select id="turno" name="turno" required>
+                <option value="">-- Selecione o Turno --</option>
+                <option value="A">Turno A</option>
+                <option value="B">Turno B</option>
+                <option value="C">Turno C</option>
+            </select>
+        </div>
+
+        <hr>
+
+        <h2>Atividades Realizadas</h2>
+        <div id="atividades-wrapper">
+            <div class="linha-dinamica">
+                <input type="text" list="lista-equipamentos" name="equipamento_atividade" placeholder="Digite o ID do Equipamento" required>
+                
+                <select name="tipo_servico" required>
+                    <option value="Preventiva">Preventiva</option>
+                    <option value="Corretiva">Corretiva</option>
+                    <option value="Montagem">Montagem</option>
+                    <option value="Coleta">Coleta</option>
+                    <option value="Rota">Rota</option>
+                    <option value="Filtro de ar">Filtro de ar</option>
+                </select>
+            </div>
+        </div>
+        <button type="button" onclick="adicionarAtividade()">+ Adicionar Atividade</button>
+
+        <hr style="margin-top: 20px;">
+
+        <h2>Pontos de Atenção</h2>
+        <div id="atencao-wrapper">
+            <div class="linha-dinamica">
+                <input type="text" list="lista-equipamentos" name="equipamento_atencao" placeholder="Digite o ID do Equipamento" required>
+
+                <textarea name="descricao" placeholder="Descreva o ponto de atenção..." required></textarea>
+                <label><input type="checkbox" name="reincidente" value="0"> É reincidente?</label>
+            </div>
+        </div>
+        <button type="button" onclick="adicionarAtencao()">+ Adicionar Ponto de Atenção</button>
+        
+        <hr style="margin-top: 20px;">
+
+        <button type="submit">Salvar Relatório</button>
+    </form>
+
+
+    <script>
+        // Clonar a primeira linha de atividade
+        const templateAtividade = document.querySelector("#atividades-wrapper .linha-dinamica").cloneNode(true);
+        const wrapperAtividade = document.getElementById("atividades-wrapper");
+
+        function adicionarAtividade() {
+            let novaLinha = templateAtividade.cloneNode(true);
+            // Limpa o valor do input clonado
+            novaLinha.querySelector('input[name="equipamento_atividade"]').value = '';
+            wrapperAtividade.appendChild(novaLinha);
+        }
+
+        // Clonar a primeira linha de atenção
+        const templateAtencao = document.querySelector("#atencao-wrapper .linha-dinamica").cloneNode(true);
+        const wrapperAtencao = document.getElementById("atencao-wrapper");
+        let atencaoIndex = 0; // Contador para os checkboxes
+
+        function adicionarAtencao() {
+            atencaoIndex++; // Incrementa o índice
+            let novaLinha = templateAtencao.cloneNode(true);
+            
+            // Limpa os valores clonados
+            novaLinha.querySelector('input[name="equipamento_atencao"]').value = ''; // Limpa o input
+            novaLinha.querySelector('textarea').value = '';
+            let checkbox = novaLinha.querySelector('input[type="checkbox"]');
+            checkbox.checked = false;
+            checkbox.value = atencaoIndex; 
+            
+            wrapperAtencao.appendChild(novaLinha);
+        }
+    </script>
+
+</body>
+</html>

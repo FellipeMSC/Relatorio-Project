@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Histórico de Relatórios</title>
+    <style>
+        /* (Usando o mesmo CSS básico do formulário) */
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; background-color: #fff; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h1 { color: #333; }
+        a { text-decoration: none; color: #0056b3; }
+        a:hover { text-decoration: underline; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f0f0f0; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .link-novo { display: inline-block; margin-bottom: 20px; padding: 10px 15px; background-color: #28a745; color: white; border-radius: 4px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Histórico de Relatórios</h1>
+        
+        <a href="{% url 'criar_relatorio' %}" class="link-novo">Ir para o Formulário</a>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Turno</th>
+                    <th>Ver Detalhes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for relatorio in todos_relatorios %}
+                <tr>
+                    <td>{{ relatorio.data|date:"d/m/Y" }}</td>
+                    <td>{{ relatorio.get_turno_display }}</td>
+                    <td>
+                        <a href="{% url 'detalhe_relatorio' relatorio.pk %}">Ver Relatório Completo</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">Nenhum relatório encontrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
